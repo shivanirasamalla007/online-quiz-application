@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quiz Result - QuizMaster{% endblock %}
+
+{% block content %}
+<div class="result-card">
+    <div class="result-icon">🏆</div>
+
+    <h1>Quiz Completed!</h1>
+    <p>Here is your performance.</p>
+
+    <div class="score">
+        <h2>{{ score }} / {{ total }}</h2>
+        <p>Your Score</p>
+    </div>
+
+    <a href="{{ url_for('quiz') }}" class="btn">Try Again</a>
+    <a href="{{ url_for('history') }}" class="btn secondary">View History</a>
+    <a href="{{ url_for('home') }}" class="text-link">Back to Dashboard</a>
+</div>
+{% endblock %}

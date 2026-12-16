@@ -1,0 +1,38 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quiz - QuizMaster{% endblock %}
+
+{% block content %}
+<div class="quiz-container">
+
+    <div class="quiz-header">
+        <h2>Online Quiz</h2>
+        <div class="timer">Time Left: <span id="timer">75</span>s</div>
+    </div>
+
+    <form method="POST" action="{{ url_for('submit') }}" id="quizForm">
+
+        {% for q in questions %}
+        <div class="question-card">
+            <h3>Question {{ loop.index }}</h3>
+            <p>{{ q.question }}</p>
+
+            {% for option in q.options %}
+            <label class="option">
+                <input
+                    type="radio"
+                    name="answer_{{ q.id }}"
+                    value="{{ option }}"
+                >
+                {{ option }}
+            </label>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn">Submit Quiz</button>
+    </form>
+
+</div>
+{% endblock %}

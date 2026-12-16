@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register - QuizMaster{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h2>Create Account</h2>
+    <p class="subtitle">Join QuizMaster and test your knowledge!</p>
+
+    <form method="POST" action="{{ url_for('register') }}">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Enter username" required>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Create password" required>
+
+        <button type="submit" class="btn">Register</button>
+    </form>
+
+    <p class="bottom-text">
+        Already have an account?
+        <a href="{{ url_for('login') }}">Login</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - QuizMaster{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+    <h1>Welcome to QuizMaster!</h1>
+    <p>Improve your knowledge by attempting exciting quizzes.</p>
+
+    <div class="dashboard-card">
+        <div class="quiz-icon">📝</div>
+        <h2>Ready to Start?</h2>
+        <p>Answer 5 random questions and test your knowledge.</p>
+
+        <a href="{{ url_for('quiz') }}" class="btn">Start Quiz</a>
+    </div>
+
+    <div class="feature-grid">
+        <div class="feature-card">
+            <h3>🎯 Random Questions</h3>
+            <p>Different questions on every attempt.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>⏱️ Time Limit</h3>
+            <p>Complete your quiz within the given time.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>📊 Track Results</h3>
+            <p>View your previous quiz performance.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

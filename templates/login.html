@@ -1,0 +1,26 @@
+
+{% extends "base.html" %}
+
+{% block title %}Login - QuizMaster{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h2>Welcome Back!</h2>
+    <p class="subtitle">Login to continue your quiz journey.</p>
+
+    <form method="POST" action="{{ url_for('login') }}">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter password" required>
+
+        <button type="submit" class="btn">Login</button>
+    </form>
+
+    <p class="bottom-text">
+        Don't have an account?
+        <a href="{{ url_for('register') }}">Register</a>
+    </p>
+</div>
+{% endblock %}
