@@ -1,36 +1,149 @@
-
+```html
 {% extends "base.html" %}
 
 {% block title %}Dashboard - QuizMaster{% endblock %}
 
 {% block content %}
-<section class="dashboard">
-    <h1>Welcome to QuizMaster!</h1>
-    <p>Improve your knowledge by attempting exciting quizzes.</p>
 
-    <div class="dashboard-card">
-        <div class="quiz-icon">📝</div>
-        <h2>Ready to Start?</h2>
-        <p>Answer 5 random questions and test your knowledge.</p>
+<div class="dashboard-layout">
 
-        <a href="{{ url_for('quiz') }}" class="btn">Start Quiz</a>
-    </div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-    <div class="feature-grid">
-        <div class="feature-card">
-            <h3>🎯 Random Questions</h3>
-            <p>Different questions on every attempt.</p>
+        <div class="sidebar-brand">
+            <span class="logo-icon">Q</span>
+            <span>QuizMaster</span>
         </div>
 
-        <div class="feature-card">
-            <h3>⏱️ Time Limit</h3>
-            <p>Complete your quiz within the given time.</p>
+        <p class="sidebar-heading">MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('home') }}" class="sidebar-link active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('quiz') }}" class="sidebar-link">
+                <span>📝</span> Start Quiz
+            </a>
+
+            <a href="{{ url_for('history') }}" class="sidebar-link">
+                <span>📊</span> Quiz History
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}" class="sidebar-link logout-link">
+                <span>↪</span> Logout
+            </a>
         </div>
 
-        <div class="feature-card">
-            <h3>📊 Track Results</h3>
-            <p>View your previous quiz performance.</p>
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+    <section class="dashboard-main">
+
+        <div class="dashboard-topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back! Ready to learn something new?</p>
+            </div>
+
+            <div class="dashboard-avatar">Q</div>
         </div>
-    </div>
-</section>
+
+
+        <!-- WELCOME BANNER -->
+        <div class="welcome-banner">
+
+            <div class="welcome-content">
+                <span class="welcome-tag">WELCOME TO QUIZMASTER</span>
+
+                <h2>Challenge Yourself.<br>Discover Your Potential.</h2>
+
+                <p>
+                    Test your knowledge, improve your skills
+                    and track your learning journey.
+                </p>
+
+                <a href="{{ url_for('quiz') }}" class="dashboard-start-btn">
+                    Start Quiz <span>→</span>
+                </a>
+            </div>
+
+            <div class="welcome-illustration">
+                <div class="illustration-circle">
+                    🏆
+                </div>
+                <span class="floating-icon icon-one">✦</span>
+                <span class="floating-icon icon-two">✧</span>
+                <span class="floating-icon icon-three">✓</span>
+            </div>
+
+        </div>
+
+
+        <!-- SECTION TITLE -->
+        <div class="section-heading">
+            <div>
+                <h2>Explore Your Learning</h2>
+                <p>Everything you need to improve your knowledge.</p>
+            </div>
+        </div>
+
+
+        <!-- FEATURE CARDS -->
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <div class="feature-icon purple-icon">🎯</div>
+                <h3>Random Questions</h3>
+                <p>
+                    Challenge yourself with different
+                    questions on every quiz attempt.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon orange-icon">⏱️</div>
+                <h3>Time Challenge</h3>
+                <p>
+                    Improve your speed and accuracy
+                    with a limited quiz duration.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon green-icon">📈</div>
+                <h3>Track Performance</h3>
+                <p>
+                    Review your previous quiz scores
+                    and monitor your progress.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- QUICK ACCESS -->
+        <div class="quick-access">
+
+            <div>
+                <h2>Ready for your next challenge?</h2>
+                <p>Five questions. One challenge. Test yourself now!</p>
+            </div>
+
+            <a href="{{ url_for('quiz') }}" class="quick-btn">
+                Take a Quiz →
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
 {% endblock %}
+```

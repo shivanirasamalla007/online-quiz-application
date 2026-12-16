@@ -1,38 +1,106 @@
-
+```html
 {% extends "base.html" %}
 
-{% block title %}Quiz - QuizMaster{% endblock %}
+{% block title %}Take Quiz - QuizMaster{% endblock %}
 
 {% block content %}
-<div class="quiz-container">
 
-    <div class="quiz-header">
-        <h2>Online Quiz</h2>
-        <div class="timer">Time Left: <span id="timer">75</span>s</div>
+<div class="exam-container">
+
+    <!-- QUIZ HEADER -->
+    <div class="exam-topbar">
+
+        <div>
+            <span class="exam-label">QUIZ SESSION</span>
+            <h1>Test Your Knowledge</h1>
+            <p>Choose the correct answer for each question.</p>
+        </div>
+
+        <div class="exam-timer">
+            <span class="timer-icon">⏱</span>
+            <div>
+                <small>TIME LEFT</small>
+                <h2><span id="timer">75</span>s</h2>
+            </div>
+        </div>
+
     </div>
 
-    <form method="POST" action="{{ url_for('submit') }}" id="quizForm">
+
+    <!-- PROGRESS -->
+    <div class="exam-progress-card">
+
+        <div class="progress-info">
+            <span>Your Progress</span>
+            <span>{{ questions|length }} Questions</span>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="quizProgress"></div>
+        </div>
+
+        <p id="answeredCount">0 Questions Answered</p>
+
+    </div>
+
+
+    <!-- QUIZ FORM -->
+    <form method="POST"
+          action="{{ url_for('submit') }}"
+          id="quizForm">
 
         {% for q in questions %}
-        <div class="question-card">
-            <h3>Question {{ loop.index }}</h3>
-            <p>{{ q.question }}</p>
 
-            {% for option in q.options %}
-            <label class="option">
-                <input
-                    type="radio"
-                    name="answer_{{ q.id }}"
-                    value="{{ option }}"
-                >
-                {{ option }}
-            </label>
-            {% endfor %}
+        <div class="exam-question-card">
+
+            <div class="question-number">
+                QUESTION {{ loop.index }}
+            </div>
+
+            <h3>{{ q.question }}</h3>
+
+            <div class="answer-options">
+
+                {% for option in q.options %}
+
+                <label class="exam-option">
+
+                    <input
+                        type="radio"
+                        name="answer_{{ q.id }}"
+                        value="{{ option }}"
+                        required
+                    >
+
+                    <span class="option-text">{{ option }}</span>
+
+                    <span class="option-check">✓</span>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
         </div>
+
         {% endfor %}
 
-        <button type="submit" class="btn">Submit Quiz</button>
+
+        <!-- SUBMIT -->
+        <div class="exam-submit-area">
+
+            <p>Make sure you have selected your answers before submitting.</p>
+
+            <button type="submit" class="exam-submit-btn">
+                Submit Quiz <span>→</span>
+            </button>
+
+        </div>
+
     </form>
 
 </div>
+
 {% endblock %}
+```

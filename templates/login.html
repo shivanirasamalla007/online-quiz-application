@@ -1,26 +1,70 @@
-
+```html
 {% extends "base.html" %}
 
 {% block title %}Login - QuizMaster{% endblock %}
 
 {% block content %}
-<div class="auth-card">
-    <h2>Welcome Back!</h2>
-    <p class="subtitle">Login to continue your quiz journey.</p>
 
-    <form method="POST" action="{{ url_for('login') }}">
-        <label>Email</label>
-        <input type="email" name="email" placeholder="Enter your email" required>
+<div class="auth-page">
 
-        <label>Password</label>
-        <input type="password" name="password" placeholder="Enter password" required>
+    <div class="auth-card">
 
-        <button type="submit" class="btn">Login</button>
-    </form>
+        <div class="auth-logo">
+            <span class="logo-icon">Q</span>
+        </div>
 
-    <p class="bottom-text">
-        Don't have an account?
-        <a href="{{ url_for('register') }}">Register</a>
+        <h2>Welcome Back!</h2>
+
+        <p class="subtitle">
+            Sign in to continue your learning journey.
+        </p>
+
+        <form method="POST" action="{{ url_for('login') }}">
+
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+                autocomplete="email"
+            >
+
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button type="submit" class="btn auth-submit">
+                Login to Account →
+            </button>
+
+        </form>
+
+        <div class="auth-divider">
+            <span>NEW TO QUIZMASTER?</span>
+        </div>
+
+        <p class="bottom-text">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create Account</a>
+        </p>
+
+    </div>
+
+    <p class="auth-footer">
+        Learn smarter. Practice better. Achieve more.
     </p>
+
 </div>
+
 {% endblock %}
+```

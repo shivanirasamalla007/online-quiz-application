@@ -1,22 +1,66 @@
 
 {% extends "base.html" %}
 
-{% block title %}Quiz Result - QuizMaster{% endblock %}
+{% block title %}Quiz Result | QuizMaster{% endblock %}
 
 {% block content %}
-<div class="result-card">
-    <div class="result-icon">🏆</div>
 
-    <h1>Quiz Completed!</h1>
-    <p>Here is your performance.</p>
+<div class="result-page">
 
-    <div class="score">
-        <h2>{{ score }} / {{ total }}</h2>
-        <p>Your Score</p>
+    <div class="result-card">
+
+        <div class="result-icon">🏆</div>
+
+        <p class="result-label">QUIZ COMPLETED</p>
+
+        <h1>Your Result</h1>
+
+        <p class="result-description">
+            Great effort! Here is your quiz performance.
+        </p>
+
+        <div class="result-score-panel">
+
+            <div class="result-score-number">
+                {{ score }}
+                <span>/ {{ total }}</span>
+            </div>
+
+            <p>Total Score</p>
+
+        </div>
+
+        {% if total and score == total %}
+            <h2 class="result-message">Excellent Work! 🎉</h2>
+            <p>You answered all questions correctly!</p>
+
+        {% elif total and score >= total * 0.6 %}
+            <h2 class="result-message">Good Job! 👏</h2>
+            <p>Well done! Keep improving your skills.</p>
+
+        {% else %}
+            <h2 class="result-message">Keep Practicing! 💪</h2>
+            <p>Practice makes you better. Try again!</p>
+        {% endif %}
+
+        <div class="result-actions">
+
+            <a href="{{ url_for('quiz') }}" class="result-primary">
+                Try Again
+            </a>
+
+            <a href="{{ url_for('history') }}" class="result-secondary">
+                View History
+            </a>
+
+        </div>
+
+        <a href="{{ url_for('home') }}" class="result-dashboard-link">
+            ← Back to Dashboard
+        </a>
+
     </div>
 
-    <a href="{{ url_for('quiz') }}" class="btn">Try Again</a>
-    <a href="{{ url_for('history') }}" class="btn secondary">View History</a>
-    <a href="{{ url_for('home') }}" class="text-link">Back to Dashboard</a>
 </div>
+
 {% endblock %}
