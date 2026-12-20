@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIML Quiz</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8;
+    --accent:#6366f1; --good:#22c55e; --bad:#ef4444; --warn:#f59e0b; --border:#334155;
+  }
+  body.light{
+    --bg:#f1f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#cbd5e1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;justify-content:center;padding:20px;transition:background .2s}
+  .wrap{width:100%;max-width:800px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-top:16px}
+  h1{margin:0 0 8px;font-size:1.8rem}
+  h2{margin:0 0 16px;font-size:1.25rem;line-height:1.4}
+  h3{margin:20px 0 10px}
+  p{color:var(--muted);line-height:1.5}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:12px 20px;background:var(--accent);color:#fff;font-weight:600}
+  button:hover{filter:brightness(1.1)}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  button.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+  button.danger{background:var(--bad)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .spacer{flex:1}
+  select,input[type=text]{font:inherit;padding:10px;border-radius:10px;background:var(--bg);color:var(--text);border:1px solid var(--border)}
+  label{color:var(--muted)}
+  .nav{display:flex;gap:8px;align-items:center}
+  .nav button{padding:10px 16px}
+  .nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .top{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+  .bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+  .bar > div{height:100%;background:var(--accent);width:0;transition:width .3s}
+  .tbar > div{background:var(--warn);transition:width 1s linear}
+  .opt{display:flex;gap:10px;width:100%;text-align:left;background:var(--bg);border:2px solid var(--border);color:var(--text);margin-bottom:10px;padding:14px 16px;font-weight:500}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt .k{color:var(--muted);font-weight:700}
+  .opt.correct{border-color:var(--good);background:rgba(34,197,94,.15)}
+  .opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.15)}
+  .opt:disabled{opacity:1;cursor:default}
+  .qhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-top:20px}
+  .star{background:transparent;font-size:1.5rem;padding:0 6px;color:var(--muted)}
+  .star.on{color:var(--warn)}
+  .score{font-size:3rem;font-weight:800;margin:8px 0}
+  .hidden{display:none}
+  .review{border-top:1px solid var(--border);padding:12px 0}
+  .review b.ok{color:var(--good)} .review b.no{color:var(--bad)}
+  .review small{color:var(--muted);display:block;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .stat .n{font-size:1.7rem;font-weight:800}
+  .stat .l{color:var(--muted);font-size:.85rem}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:600}
+  .pill{padding:2px 8px;border-radius:99px;font-size:.8rem;font-weight:700}
+  .pill.g{background:rgba(34,197,94,.2);color:var(--good)}
+  .pill.o{background:rgba(245,158,11,.2);color:var(--warn)}
+  .pill.r{background:rgba(239,68,68,.2);color:var(--bad)}
+  .tablewrap{overflow-x:auto}
+  svg text{fill:var(--muted);font-size:11px}
+  .lvl{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.75rem;font-weight:700;margin-bottom:6px}
+  .lvl1{background:rgba(34,197,94,.2);color:var(--good)}
+  .lvl2{background:rgba(245,158,11,.2);color:var(--warn)}
+  .lvl3{background:rgba(239,68,68,.2);color:var(--bad)}
+  .lvbar{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .lvbar .nm{width:80px;color:var(--muted)}
+  .lvbar .bar{flex:1;height:12px}
+  .lvbar .bar>div{transition:none}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+  .tabs button{padding:8px 16px;background:transparent;border:1px solid var(--border);color:var(--text)}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tabs button.on.t1{background:var(--good);border-color:var(--good)}
+  .tabs button.on.t2{background:var(--warn);border-color:var(--warn)}
+  .tabs button.on.t3{background:var(--bad);border-color:var(--bad)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal.hidden{display:none}
+  .modal .box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:380px;width:100%}
+  .modal .box p{color:var(--text);margin:0 0 4px}
+  .empty{color:var(--muted);text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="row" style="margin-top:0">
+    <div class="nav">
+      <button id="navQuiz" class="ghost active">Quiz</button>
+      <button id="navDash" class="ghost">Dashboard</button>
+    </div>
+    <div class="spacer"></div>
+    <button id="themeBtn" class="ghost" title="Toggle theme">🌓</button>
+  </div>
+
+  <!-- Start screen -->
+  <div id="start" class="card">
+    <h1>🧠 AIML Quiz</h1>
+    <p>Test your AI and Machine Learning knowledge. Each quiz has 10 random questions per level. Questions and options are shuffled every time. Your results are saved on this device.</p>
+
+    <div class="row">
+      <label for="player">Your name:</label>
+      <input type="text" id="player" placeholder="Optional" maxlength="20">
+    </div>
+    <div class="row">
+      <label for="level">Level:</label>
+      <select id="level">
+        <option value="0" selected>All levels</option>
+        <option value="1">Easy</option>
+        <option value="2">Medium</option>
+        <option value="3">Hard</option>
+      </select>
+    </div>
+    <div class="row">
+      <button id="startBtn">Start Quiz</button>
+    </div>
+    <p id="startMsg" style="color:var(--bad)"></p>
+    <p style="font-size:.85rem">Shortcuts: press 1-4 to choose an option, Enter or → for next.</p>
+  </div>
+
+  <!-- Quiz screen -->
+  <div id="quiz" class="card hidden">
+    <div class="top">
+      <span id="progressText"></span>
+      <span id="streakText"></span>
+      <span id="scoreText"></span>
+    </div>
+    <div class="bar"><div id="barFill"></div></div>
+    <div style="margin-top:16px"><span id="lvlBadge" class="lvl"></span></div>
+    <div class="qhead" style="margin-top:4px">
+      <h2 id="question" style="margin:0"></h2>
+    </div>
+    <div id="options" style="margin-top:16px"></div>
+    <div class="row">
+      <button id="nextBtn" disabled>Next</button>
+      <button id="quitBtn" class="ghost">Quit</button>
+    </div>
+  </div>
+
+  <!-- Result screen -->
+  <div id="result" class="card hidden">
+    <h1>Quiz Complete 🎉</h1>
+    <div class="score" id="finalScore"></div>
+    <p id="finalMsg"></p>
+    <p id="finalMeta"></p>
+    <div class="row">
+      <button id="restartBtn">Try Again</button>
+      <button id="wrongBtn" class="ghost">Review Wrong Answers</button>
+      <button id="toDashBtn" class="ghost">View Dashboard</button>
+    </div>
+    <div id="reviewList" class="hidden" style="margin-top:20px"></div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dash" class="card hidden">
+    <h1>📊 Dashboard</h1>
+    <div id="dashBody"></div>
+  </div>
+
+</div>
+
+<div id="modal" class="modal hidden"><div class="box">
+  <p id="modalMsg"></p>
+  <div class="row"><button id="modalYes">Yes</button><button id="modalNo" class="ghost">Cancel</button></div>
+</div></div>
+<script>
+/* =========================================================
+   questions.js  ->  100 AIML questions (MCQ)
+   Format: {q:"question", o:[option1..option4], a:index_of_correct_option}
+   (index.html shuffles the options every time, so position of the
+    correct answer here does not matter)
+   ========================================================= */
+const QUESTIONS = [
+  /* ---------- Machine learning basics ---------- */
+  {q:"Which of the following is a supervised learning algorithm?", o:["Linear Regression","K-Means","Apriori","PCA"], a:0, l:1},
+  {q:"K-Means is an example of which type of learning?", o:["Unsupervised learning","Supervised learning","Reinforcement learning","Semi-supervised learning"], a:0, l:1},
+  {q:"What does overfitting mean?", o:["Model performs well on training data but poorly on unseen data","Model performs poorly on both training and test data","Model has too few parameters","Model trains too fast"], a:0, l:1},
+  {q:"A model that is too simple to capture patterns in the data suffers from:", o:["Underfitting","Overfitting","Data leakage","Normalization"], a:0, l:1},
+  {q:"Which of the following is a regression metric?", o:["R-squared","Accuracy","F1-score","Precision"], a:0, l:2},
+  {q:"Precision is calculated as:", o:["TP / (TP + FP)","TP / (TP + FN)","TN / (TN + FP)","(TP + TN) / Total"], a:0, l:2},
+  {q:"Recall (sensitivity) is calculated as:", o:["TP / (TP + FN)","TP / (TP + FP)","TN / (TN + FN)","FP / (FP + TN)"], a:0, l:2},
+  {q:"F1-score is the:", o:["Harmonic mean of precision and recall","Arithmetic mean of precision and recall","Product of precision and recall","Difference between precision and recall"], a:0, l:2},
+  {q:"A confusion matrix is used to evaluate:", o:["Classification models","Clustering speed","Dimensionality reduction","Feature scaling"], a:0, l:1},
+  {q:"Which technique estimates how well a model will perform on unseen data?", o:["Cross-validation","Backpropagation","Pooling","One-hot encoding"], a:0, l:1},
+  {q:"In k-fold cross-validation, the data is:", o:["Split into k parts, each used once as validation","Split into 2 parts only","Duplicated k times","Shuffled but never split"], a:0, l:2},
+  {q:"Data leakage happens when:", o:["Information from the test set influences training","Data is lost during storage","Values are missing in the dataset","The network connection fails"], a:0, l:3},
+  {q:"High variance in a model usually indicates:", o:["Overfitting","Underfitting","A perfect fit","Noise-free data"], a:0, l:2},
+  {q:"Which of the following is a hyperparameter?", o:["Learning rate","Weights","Biases","Gradients"], a:0, l:2},
+  {q:"Grid search is used to:", o:["Try all combinations of given hyperparameter values","Split the dataset","Visualize data","Remove outliers"], a:0, l:2},
+
+  /* ---------- Classical algorithms ---------- */
+  {q:"Which criterion is commonly used to split nodes in a decision tree?", o:["Gini impurity","Euclidean distance","Softmax","Dropout"], a:0, l:2},
+  {q:"In decision trees, entropy measures:", o:["Impurity or uncertainty in the data","Model training speed","Number of layers","Learning rate"], a:0, l:2},
+  {q:"A random forest is:", o:["An ensemble of decision trees","A single deep tree","A clustering algorithm","A type of neural network"], a:0, l:1},
+  {q:"Bagging mainly helps to reduce:", o:["Variance","Dataset size","Number of features","Training labels"], a:0, l:2},
+  {q:"Boosting works by:", o:["Training models sequentially to correct earlier errors","Training models independently in parallel","Reducing the number of features","Clustering the data"], a:0, l:2},
+  {q:"XGBoost is based on which technique?", o:["Gradient boosting","K-Means","Naive Bayes","PCA"], a:0, l:2},
+  {q:"A Support Vector Machine tries to find:", o:["The hyperplane with the maximum margin","The hyperplane with the minimum margin","Cluster centroids","The shortest decision tree"], a:0, l:2},
+  {q:"The kernel trick in SVM:", o:["Implicitly maps data to a higher-dimensional space","Reduces the number of features","Removes noise from labels","Normalizes the output"], a:0, l:3},
+  {q:"K-Nearest Neighbors (KNN) is known as a:", o:["Lazy, instance-based learner","Generative model","Unsupervised clustering method","Deep learning model"], a:0, l:2},
+  {q:"Naive Bayes assumes that:", o:["Features are independent given the class","Features are perfectly correlated","The decision boundary is always curved","Data is always normally distributed in time"], a:0, l:2},
+  {q:"Logistic regression is mainly used for:", o:["Classification","Clustering","Dimensionality reduction","Image generation"], a:0, l:1},
+  {q:"Principal Component Analysis (PCA) is used for:", o:["Dimensionality reduction","Text classification","Reinforcement learning","Image generation"], a:0, l:1},
+  {q:"PCA selects directions that have:", o:["Maximum variance","Minimum variance","Maximum labels","Random orientation"], a:0, l:2},
+  {q:"The curse of dimensionality refers to:", o:["Data becoming sparse as the number of features grows","Having too few features","Having too much training data","Models training too quickly"], a:0, l:3},
+  {q:"The elbow method is used to choose:", o:["The number of clusters k","The learning rate","The activation function","The number of epochs"], a:0, l:2},
+  {q:"DBSCAN is a:", o:["Density-based clustering algorithm","Supervised classifier","Regression model","Reinforcement learning method"], a:0, l:2},
+  {q:"Hierarchical clustering produces a:", o:["Dendrogram","Confusion matrix","ROC curve","Loss curve"], a:0, l:2},
+  {q:"The silhouette score evaluates:", o:["Clustering quality","Regression error","Classification recall","Image resolution"], a:0, l:3},
+  {q:"Semi-supervised learning uses:", o:["A small labelled set and a large unlabelled set","Only labelled data","Only rewards","Only unlabelled data"], a:0, l:2},
+
+  /* ---------- Data preprocessing and statistics ---------- */
+  {q:"Min-max normalization usually scales data to the range:", o:["0 to 1","-infinity to infinity","-1 to 0","0 to 100 only"], a:0, l:1},
+  {q:"Standardization (Z-score scaling) transforms data to have:", o:["Mean 0 and standard deviation 1","Range 0 to 1","All values equal to 1","Median equal to 0 only"], a:0, l:1},
+  {q:"One-hot encoding is used for:", o:["Categorical variables","Missing values","Outlier removal","Image resizing"], a:0, l:1},
+  {q:"Which is a common way to handle missing values?", o:["Imputation","Backpropagation","Pooling","Dropout"], a:0, l:1},
+  {q:"SMOTE is used to handle:", o:["Class imbalance","Feature scaling","Clustering","Tokenization"], a:0, l:2},
+  {q:"Feature scaling is especially important for:", o:["KNN and gradient-based models","Only decision trees","Only random forests","No algorithm at all"], a:0, l:2},
+  {q:"Which method is commonly used to detect outliers?", o:["IQR or Z-score","Softmax","Pooling","Backpropagation"], a:0, l:2},
+  {q:"The correlation coefficient ranges from:", o:["-1 to 1","0 to 1","0 to 100","-infinity to infinity"], a:0, l:1},
+  {q:"Which measure is more robust to outliers?", o:["Median","Mean","Variance","Range"], a:0, l:1},
+  {q:"Bayes' theorem is:", o:["P(A|B) = P(B|A) P(A) / P(B)","P(A|B) = P(A) + P(B)","P(A|B) = P(B) / P(A)","P(A|B) = P(A) P(B)"], a:0, l:2},
+  {q:"A normal distribution has the shape of a:", o:["Bell curve","Straight line","U-shape","Exponential decay"], a:0, l:1},
+  {q:"The ROC curve plots:", o:["True positive rate vs false positive rate","Precision vs loss","Accuracy vs epochs","Bias vs variance"], a:0, l:3},
+  {q:"An AUC value of 0.5 indicates:", o:["Random guessing","A perfect classifier","A classifier that is always wrong","Overfitting"], a:0, l:3},
+  {q:"The bias-variance tradeoff describes the balance between:", o:["Underfitting and overfitting","Speed and memory","Training and testing time","Precision and recall only"], a:0, l:3},
+  {q:"Which regularization can push some weights exactly to zero?", o:["L1 (Lasso)","L2 (Ridge)","Dropout","Batch normalization"], a:0, l:3},
+
+  /* ---------- Neural networks and deep learning ---------- */
+  {q:"The basic building block of a neural network is called a:", o:["Neuron (perceptron)","Kernel tree","Cluster","Hyperplane"], a:0, l:1},
+  {q:"A single-layer perceptron cannot solve which problem?", o:["XOR","AND","OR","NOT"], a:0, l:2},
+  {q:"Which activation function outputs values between 0 and 1?", o:["Sigmoid","ReLU","Linear","Leaky ReLU"], a:0, l:1},
+  {q:"The ReLU activation function is defined as:", o:["max(0, x)","1 / (1 + e^-x)","tanh(x)","min(0, x)"], a:0, l:1},
+  {q:"Softmax is commonly used in:", o:["The output layer for multi-class classification","Pooling layers","Data augmentation","Weight initialization only"], a:0, l:2},
+  {q:"Gradient descent aims to:", o:["Minimize the loss function","Maximize the loss function","Increase the number of features","Shuffle the data"], a:0, l:1},
+  {q:"A learning rate that is too high can cause:", o:["Overshooting the minimum or divergence","Guaranteed global minimum","Fewer parameters","Slower memory usage"], a:0, l:2},
+  {q:"Backpropagation is used to:", o:["Compute gradients of the loss with respect to weights","Split the dataset","Select features","Generate random labels"], a:0, l:2},
+  {q:"One epoch is:", o:["One full pass through the training dataset","One batch of data","One weight update","One layer of a network"], a:0, l:1},
+  {q:"Batch size refers to:", o:["Number of samples processed before a weight update","Number of epochs","Number of layers","The learning rate"], a:0, l:1},
+  {q:"Dropout is a technique to:", o:["Reduce overfitting by randomly disabling neurons","Increase the learning rate","Normalize labels","Choose the optimizer"], a:0, l:2},
+  {q:"Batch normalization:", o:["Normalizes layer inputs for each mini-batch","Removes outliers from the dataset","Increases the number of epochs","Splits data into batches only"], a:0, l:3},
+  {q:"The Adam optimizer combines ideas from:", o:["Momentum and RMSProp","Dropout and pooling","L1 and L2 regularization","Batch norm and ReLU"], a:0, l:3},
+  {q:"The vanishing gradient problem is common in:", o:["Deep networks with sigmoid or tanh activations","Linear regression","K-Means","Decision trees"], a:0, l:3},
+  {q:"Which loss function is commonly used for binary classification?", o:["Binary cross-entropy","Silhouette score","R-squared","Mean absolute error"], a:0, l:2},
+  {q:"Which loss function is commonly used for regression?", o:["Mean squared error","Cross-entropy","Gini impurity","Accuracy"], a:0, l:1},
+  {q:"Convolutional Neural Networks (CNNs) are mainly used for:", o:["Image processing tasks","Sorting numbers","Database queries","Compressing text files"], a:0, l:1},
+  {q:"The purpose of a pooling layer in a CNN is to:", o:["Reduce spatial dimensions of feature maps","Increase image resolution","Add labels to images","Encrypt the data"], a:0, l:2},
+  {q:"Recurrent Neural Networks (RNNs) are best suited for:", o:["Sequential data","Static tabular data only","Clustering","Feature scaling"], a:0, l:2},
+  {q:"LSTM networks were designed to address:", o:["The vanishing gradient problem in RNNs","Class imbalance","Missing values","Image resizing"], a:0, l:3},
+  {q:"Transfer learning means:", o:["Reusing a pretrained model for a new task","Moving data between servers","Training every model from scratch","Pruning a decision tree"], a:0, l:2},
+  {q:"An autoencoder is mainly used to:", o:["Learn a compressed representation of data","Classify text only","Run reinforcement learning","Sort records"], a:0, l:3},
+  {q:"A Generative Adversarial Network (GAN) consists of:", o:["A generator and a discriminator","An agent and an environment","A kernel and a pooling layer","A tokenizer and a decoder"], a:0, l:2},
+  {q:"Data augmentation in image tasks means:", o:["Creating modified copies of images to increase data variety","Deleting blurry images","Converting images to text","Reducing image size only"], a:0, l:1},
+
+  /* ---------- NLP and transformers ---------- */
+  {q:"Tokenization in NLP means:", o:["Splitting text into smaller units such as words or subwords","Encrypting text","Translating text","Scaling numerical features"], a:0, l:1},
+  {q:"Word2Vec is used to learn:", o:["Word embeddings","Image filters","Decision rules","Learning rates"], a:0, l:2},
+  {q:"TF-IDF weights a word based on:", o:["Its frequency in a document and its rarity across documents","The number of pixels","The length of the sentence only","Its position in the dictionary"], a:0, l:2},
+  {q:"Stop words are:", o:["Common words such as 'the' and 'is' often removed in NLP","Words that end a sentence","Very rare words","Misspelled words"], a:0, l:1},
+  {q:"Stemming in NLP means:", o:["Reducing a word to its root form","Translating words","Removing punctuation only","Creating embeddings"], a:0, l:1},
+  {q:"Named Entity Recognition (NER) is used to:", o:["Identify entities such as names, places and organizations","Detect network errors","Normalize numbers","Remove noise from images"], a:0, l:2},
+  {q:"The Transformer architecture was introduced in the paper:", o:["Attention Is All You Need","ImageNet Classification with Deep CNNs","Playing Atari with Deep Reinforcement Learning","Generative Adversarial Nets"], a:0, l:2},
+  {q:"Self-attention in a Transformer:", o:["Relates different positions of a sequence to each other","Applies convolution filters to images","Clusters the data","Normalizes the labels"], a:0, l:3},
+  {q:"BERT stands for:", o:["Bidirectional Encoder Representations from Transformers","Binary Encoded Recurrent Network Technique","Backpropagated Embedding Retrieval Tool","Balanced Entropy Regularized Transformer"], a:0, l:2},
+  {q:"GPT models are mainly:", o:["Decoder-based autoregressive language models","Image classifiers","Clustering algorithms","Rule-based systems"], a:0, l:3},
+  {q:"RAG in the context of LLMs stands for:", o:["Retrieval-Augmented Generation","Random Access Graph","Recurrent Attention Gate","Regularized Activation Gradient"], a:0, l:2},
+  {q:"A hallucination in a large language model means:", o:["Generating fluent but incorrect or made-up information","The model running slowly","The GPU overheating","A tokenizer error"], a:0, l:1},
+
+  /* ---------- Reinforcement learning ---------- */
+  {q:"In reinforcement learning, an agent learns by:", o:["Receiving rewards or penalties from the environment","Using only labelled data","Clustering data","Reducing dimensions"], a:0, l:1},
+  {q:"Q-learning is a:", o:["Model-free reinforcement learning algorithm","Supervised learning algorithm","Clustering algorithm","Generative model"], a:0, l:2},
+  {q:"The exploration vs exploitation tradeoff is commonly handled by:", o:["Epsilon-greedy strategy","Dropout","Pooling","Batch normalization"], a:0, l:3},
+
+  /* ---------- Python and tools ---------- */
+  {q:"Which Python library is mainly used for data manipulation with DataFrames?", o:["Pandas","Flask","Pygame","Tkinter"], a:0, l:1},
+  {q:"NumPy is mainly used for:", o:["Numerical computing with arrays","Web development","Image editing","Database management"], a:0, l:1},
+  {q:"scikit-learn is a library for:", o:["Classical machine learning algorithms","Game development","Running web servers","File compression"], a:0, l:1},
+  {q:"Which library is primarily used for plotting graphs in Python?", o:["Matplotlib","TensorFlow","Requests","Django"], a:0, l:1},
+  {q:"Which company originally developed PyTorch?", o:["Meta (Facebook) AI Research","Google","Microsoft","Apple"], a:0, l:2},
+  {q:"Keras is:", o:["A high-level neural network API","A database","An operating system","A web browser"], a:0, l:1},
+  {q:"In pandas, which command shows the first rows of a DataFrame?", o:["df.head()","df.top()","df.first_rows()","df.start()"], a:0, l:1},
+
+  /* ---------- AI history and ethics ---------- */
+  {q:"The Turing Test was proposed by:", o:["Alan Turing","John McCarthy","Geoffrey Hinton","Andrew Ng"], a:0, l:1},
+  {q:"The term 'Artificial Intelligence' was coined by:", o:["John McCarthy","Alan Turing","Yann LeCun","Ian Goodfellow"], a:0, l:2},
+  {q:"A major ethical concern in AI is:", o:["Bias in training data leading to unfair outcomes","Faster GPUs","Larger monitors","Cheaper storage"], a:0, l:1},
+  {q:"Explainable AI (XAI) aims to:", o:["Make model decisions understandable to humans","Make models train faster","Reduce the dataset size","Remove the need for data"], a:0, l:2},
+  {q:"Which algorithm is NOT used for classification?", o:["Linear Regression","Logistic Regression","Decision Tree","Naive Bayes"], a:0, l:1},
+];
+</script>
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  /* ---------- in-page confirm (browser confirm() can be blocked) ---------- */
+  function ask(msg, onYes){
+    $("modalMsg").textContent = msg;
+    $("modal").classList.remove("hidden");
+    const close = () => $("modal").classList.add("hidden");
+    $("modalYes").onclick = () => { close(); onYes(); };
+    $("modalNo").onclick = close;
+  }
+
+  /* ---------- storage ---------- */
+  const store = {
+    get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+    set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+  const getHistory   = () => store.get("aiml_history", []);
+  const getMissed    = () => store.get("aiml_missed", {});
+  const getBookmarks = () => store.get("aiml_bookmarks", []);
+
+  /* ---------- state ---------- */
+  let list = [], idx = 0, score = 0, streak = 0, bestStreak = 0, wrongs = [];
+  let startTime = 0, elapsedTimer = null, qTimer = null, qLeft = 0, qLimit = 0, answered = false;
+  let currentMode = "random", quizActive = false, currentLevel = 0, lvStats = {};
+
+  const shuffle = arr => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const fmtTime = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+
+  /* ---------- navigation ---------- */
+  function show(id){
+    ["start","quiz","result","dash"].forEach(s => $(s).classList.add("hidden"));
+    $(id).classList.remove("hidden");
+    $("navQuiz").classList.toggle("active", id !== "dash");
+    $("navDash").classList.toggle("active", id === "dash");
+  }
+
+  /* ---------- theme ---------- */
+  function applyTheme(t){ document.body.classList.toggle("light", t === "light"); }
+  applyTheme(store.get("aiml_theme", "dark"));
+  $("themeBtn").onclick = () => {
+    const t = document.body.classList.contains("light") ? "dark" : "light";
+    store.set("aiml_theme", t); applyTheme(t);
+  };
+  $("player").value = store.get("aiml_player", "");
+
+  /* ---------- start quiz ---------- */
+  function startQuiz(){
+    $("startMsg").textContent = "";
+    currentMode = "random";
+    store.set("aiml_player", $("player").value.trim());
+
+    let pool = QUESTIONS.slice();
+    const lvSel = +$("level").value;
+    if (lvSel) pool = pool.filter(x => x.l === lvSel);
+    currentLevel = lvSel;
+    // 10 random questions per level (All levels = 10 Easy + 10 Medium + 10 Hard, in that order)
+    const PER_LEVEL = 10;
+    pool = [1,2,3].flatMap(k => shuffle(pool.filter(x => x.l === k)).slice(0, PER_LEVEL));
+
+        lvStats = {1:{c:0,t:0},2:{c:0,t:0},3:{c:0,t:0}};
+    list = pool.map(item => ({ l: item.l, q: item.q, correct: item.o[item.a], opts: shuffle(item.o) }));
+    idx = 0; score = 0; streak = 0; bestStreak = 0; wrongs = [];
+    startTime = Date.now();
+    quizActive = true;
+    show("quiz");
+    render();
+  }
+
+  /* ---------- render question ---------- */
+  function render(){
+    const item = list[idx];
+    answered = false;
+    $("progressText").textContent = `Question ${idx + 1} / ${list.length}`;
+    $("scoreText").textContent = `Score: ${score}`;
+    $("streakText").textContent = streak >= 2 ? `🔥 ${streak} streak` : "";
+    $("barFill").style.width = (idx / list.length * 100) + "%";
+    $("question").textContent = item.q;
+    $("lvlBadge").textContent = lvName[item.l];
+    $("lvlBadge").className = "lvl lvl" + item.l;
+    $("nextBtn").disabled = true;
+    $("nextBtn").textContent = idx === list.length - 1 ? "Finish" : "Next";
+
+    const box = $("options");
+    box.innerHTML = "";
+    item.opts.forEach((text, i) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.innerHTML = `<span class="k">${i + 1}.</span><span>${esc(text)}</span>`;
+      b.dataset.text = text;
+      b.onclick = () => answer(text);
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- answer ---------- */
+  function answer(text){
+    if (answered) return;
+    answered = true;
+    const item = list[idx];
+    const missed = getMissed();
+
+    document.querySelectorAll(".opt").forEach(b => {
+      b.disabled = true;
+      if (b.dataset.text === item.correct) b.classList.add("correct");
+      else if (b.dataset.text === text) b.classList.add("wrong");
+    });
+
+    lvStats[item.l].t++;
+    if (text === item.correct) {
+      lvStats[item.l].c++;
+      score++; streak++; bestStreak = Math.max(bestStreak, streak);
+      // answering a past mistake correctly reduces its count
+      if (missed[item.q]) { missed[item.q] = Math.max(0, missed[item.q] - 1); store.set("aiml_missed", missed); }
+    } else {
+      streak = 0;
+      wrongs.push({ l: item.l, q: item.q, yours: text === null ? "(time up)" : text, correct: item.correct });
+      missed[item.q] = (missed[item.q] || 0) + 1;
+      store.set("aiml_missed", missed);
+    }
+    $("scoreText").textContent = `Score: ${score}`;
+    $("streakText").textContent = streak >= 2 ? `🔥 ${streak} streak` : "";
+    $("nextBtn").disabled = false;
+  }
+
+  function next(){
+    if (!answered) return;
+    idx++;
+    if (idx >= list.length) return finish();
+    render();
+  }
+
+  /* ---------- finish ---------- */
+  function finish(){
+    quizActive = false;
+    const secs = Math.floor((Date.now() - startTime) / 1000);
+    const pct = Math.round(score / list.length * 100);
+
+    const h = getHistory();
+    h.push({
+      date: new Date().toISOString(),
+      name: $("player").value.trim(),
+      score, total: list.length, pct, secs,
+      mode: currentMode, bestStreak, level: currentLevel, lv: lvStats
+    });
+    store.set("aiml_history", h);
+
+    $("finalScore").textContent = `${score} / ${list.length} (${pct}%)`;
+    $("finalMsg").textContent =
+      pct >= 90 ? "Excellent! You really know your AIML." :
+      pct >= 70 ? "Great job! Just a little more practice." :
+      pct >= 50 ? "Good effort. Keep revising the basics." :
+                  "Keep learning, you'll get there!";
+    $("finalMeta").textContent = `Time: ${fmtTime(secs)}  •  Best streak: ${bestStreak}`;
+    $("wrongBtn").classList.toggle("hidden", wrongs.length === 0);
+    $("reviewList").classList.add("hidden");
+    show("result");
+  }
+
+  function showReview(){
+    const box = $("reviewList");
+    box.innerHTML = "<h2>Wrong answers</h2>" + wrongs.map(w =>
+      `<div class="review"><div><span class="lvl lvl${w.l}">${lvName[w.l]}</span> ${esc(w.q)}</div>
+       <small>Your answer: <b class="no">${esc(w.yours)}</b></small>
+       <small>Correct answer: <b class="ok">${esc(w.correct)}</b></small></div>`
+    ).join("");
+    box.classList.toggle("hidden");
+  }
+
+  /* ---------- dashboard ---------- */
+  const lvName = {1:"Easy",2:"Medium",3:"Hard"};
+  const modeName = { random:"Random", mistakes:"Mistakes", bookmarks:"Bookmarks" };
+  const pillClass = p => p >= 70 ? "g" : p >= 50 ? "o" : "r";
+
+  function renderDash(){
+    const h = getHistory();
+    const body = $("dashBody");
+    if (h.length === 0) {
+      body.innerHTML = `<div class="empty">No attempts yet. Take a quiz and your stats will show up here.</div>`;
+      return;
+    }
+    if (dashTab !== "all") { body.innerHTML = tabsHtml() + levelDash(h, +dashTab); bindTabs(); drawLevelChart(h, +dashTab); return; }
+    const attempts = h.length;
+    const avg = Math.round(h.reduce((a, x) => a + x.pct, 0) / attempts);
+    const best = Math.max(...h.map(x => x.pct));
+    const totalQ = h.reduce((a, x) => a + x.total, 0);
+    const totalCorrect = h.reduce((a, x) => a + x.score, 0);
+    const totalSecs = h.reduce((a, x) => a + x.secs, 0);
+    const bestStreakAll = Math.max(...h.map(x => x.bestStreak || 0));
+    const last5 = h.slice(-5), prev5 = h.slice(-10, -5);
+    const avgLast = Math.round(last5.reduce((a, x) => a + x.pct, 0) / last5.length);
+    let trend = "";
+    if (prev5.length) {
+      const avgPrev = Math.round(prev5.reduce((a, x) => a + x.pct, 0) / prev5.length);
+      const d = avgLast - avgPrev;
+      trend = d > 0 ? `<span style="color:var(--good)">▲ ${d}%</span>` : d < 0 ? `<span style="color:var(--bad)">▼ ${-d}%</span>` : "–";
+    }
+
+    // most missed
+    const missed = getMissed();
+    const top = Object.entries(missed).filter(([,c]) => c > 0).sort((a,b) => b[1]-a[1]).slice(0, 5);
+
+    const agg = {1:{c:0,t:0},2:{c:0,t:0},3:{c:0,t:0}};
+    h.forEach(x => { if (x.lv) [1,2,3].forEach(k => { if (x.lv[k]) { agg[k].c += x.lv[k].c; agg[k].t += x.lv[k].t; } }); });
+    const lvHtml = [1,2,3].map(k => {
+      const p = agg[k].t ? Math.round(agg[k].c / agg[k].t * 100) : 0;
+      const col = k === 1 ? "var(--good)" : k === 2 ? "var(--warn)" : "var(--bad)";
+      return `<div class="lvbar"><span class="nm">${lvName[k]}</span><div class="bar"><div style="width:${p}%;background:${col}"></div></div><span>${agg[k].t ? p + "% (" + agg[k].c + "/" + agg[k].t + ")" : "-"}</span></div>`;
+    }).join("");
+
+    body.innerHTML = tabsHtml() + `
+      <div class="grid">
+        <div class="stat"><div class="n">${attempts}</div><div class="l">Attempts</div></div>
+        <div class="stat"><div class="n">${avg}%</div><div class="l">Average score</div></div>
+        <div class="stat"><div class="n">${best}%</div><div class="l">Best score</div></div>
+        <div class="stat"><div class="n">${totalCorrect}/${totalQ}</div><div class="l">Total correct</div></div>
+        <div class="stat"><div class="n">${bestStreakAll}</div><div class="l">Best streak</div></div>
+        <div class="stat"><div class="n">${fmtTime(totalSecs)}</div><div class="l">Total time</div></div>
+        <div class="stat"><div class="n">${avgLast}% ${trend}</div><div class="l">Last 5 avg ${prev5.length ? "(vs previous 5)" : ""}</div></div>
+      </div>
+
+      <h3>Accuracy by level</h3>
+      ${lvHtml}
+
+      <h3>Score trend (last 20 attempts)</h3>
+      <div id="chart"></div>
+
+      <h3>Most missed questions</h3>
+      ${top.length ? top.map(([q,c]) => `<div class="review"><div>${esc(q)}</div><small>Missed ${c} time${c>1?"s":""}</small></div>`).join("")
+                   : `<div class="empty">Nothing missed yet. Great!</div>`}
+
+      <h3>History</h3>
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Name</th><th>Level</th><th>Score</th><th>%</th><th>Time</th></tr></thead>
+        <tbody>
+          ${h.slice().reverse().slice(0, 50).map(x => `
+            <tr>
+              <td>${new Date(x.date).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}</td>
+              <td>${esc(x.name || "-")}</td>
+              <td>${x.level ? lvName[x.level] : "All"}</td>
+              <td>${x.score}/${x.total}</td>
+              <td><span class="pill ${pillClass(x.pct)}">${x.pct}%</span></td>
+              <td>${fmtTime(x.secs)}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+      </div>
+
+      <div class="row">
+        <button id="exportBtn" class="ghost">Export JSON</button>
+        <button id="clearMissed" class="ghost">Reset mistakes</button>
+        <button id="clearBtn" class="danger">Clear all data</button>
+      </div>
+    `;
+    drawChart(h.slice(-20));
+    bindTabs();
+
+    $("exportBtn").onclick = () => {
+      const data = JSON.stringify({ history: getHistory(), missed: getMissed(), }, null, 2);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      a.download = "aiml-quiz-data.json";
+      a.click();
+    };
+    $("clearMissed").onclick = () => {
+      ask("Reset the saved mistakes list?", () => { store.set("aiml_missed", {}); renderDash(); });
+    };
+    $("clearBtn").onclick = () => {
+      ask("Delete all history and mistakes? This cannot be undone.", () => {
+        ["aiml_history","aiml_missed"].forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+        renderDash();
+      });
+    };
+  }
+
+
+  /* ---------- dashboard: level tabs ---------- */
+  let dashTab = "all";
+  const qLevel = {};
+  QUESTIONS.forEach(x => qLevel[x.q] = x.l);
+
+  function tabsHtml(){
+    const t = [["all","Overall",""],["1","Easy","t1"],["2","Medium","t2"],["3","Hard","t3"]];
+    return `<div class="tabs">${t.map(([k,n,c]) => `<button data-tab="${k}" class="${c} ${dashTab === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
+  }
+  function bindTabs(){
+    document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { dashTab = b.dataset.tab; renderDash(); });
+  }
+  // attempts that included this level, scored on that level's questions only
+  function levelEntries(h, k){
+    return h.filter(x => x.lv && x.lv[k] && x.lv[k].t > 0).map(x => ({
+      date: x.date, mode: x.mode, secs: x.secs,
+      score: x.lv[k].c, total: x.lv[k].t, pct: Math.round(x.lv[k].c / x.lv[k].t * 100)
+    }));
+  }
+  function levelDash(h, k){
+    const e = levelEntries(h, k);
+    const bank = QUESTIONS.filter(x => x.l === k).length;
+    if (!e.length) return `<div class="empty">No ${lvName[k]} attempts yet. Pick the ${lvName[k]} level (or All levels) and take a quiz.</div>`;
+    const avg = Math.round(e.reduce((a, x) => a + x.pct, 0) / e.length);
+    const best = Math.max(...e.map(x => x.pct));
+    const worst = Math.min(...e.map(x => x.pct));
+    const c = e.reduce((a, x) => a + x.score, 0), t = e.reduce((a, x) => a + x.total, 0);
+    const overall = Math.round(c / t * 100);
+    const l5 = e.slice(-5), p5 = e.slice(-10, -5);
+    const a5 = Math.round(l5.reduce((a, x) => a + x.pct, 0) / l5.length);
+    let trend = "";
+    if (p5.length) {
+      const d = a5 - Math.round(p5.reduce((a, x) => a + x.pct, 0) / p5.length);
+      trend = d > 0 ? `<span style="color:var(--good)">▲ ${d}%</span>` : d < 0 ? `<span style="color:var(--bad)">▼ ${-d}%</span>` : "–";
+    }
+    const missed = Object.entries(getMissed()).filter(([q, n]) => n > 0 && qLevel[q] === k).sort((a, b) => b[1] - a[1]);
+    const mastered = QUESTIONS.filter(x => x.l === k && !(getMissed()[x.q] > 0)).length;
+    return `
+      <div class="grid">
+        <div class="stat"><div class="n">${e.length}</div><div class="l">${lvName[k]} attempts</div></div>
+        <div class="stat"><div class="n">${avg}%</div><div class="l">Average score</div></div>
+        <div class="stat"><div class="n">${best}%</div><div class="l">Best score</div></div>
+        <div class="stat"><div class="n">${worst}%</div><div class="l">Lowest score</div></div>
+        <div class="stat"><div class="n">${c}/${t}</div><div class="l">Total correct (${overall}%)</div></div>
+        <div class="stat"><div class="n">${a5}% ${trend}</div><div class="l">Last 5 avg ${p5.length ? "(vs previous 5)" : ""}</div></div>
+        <div class="stat"><div class="n">${bank}</div><div class="l">Questions in ${lvName[k]}</div></div>
+        <div class="stat"><div class="n">${missed.length}</div><div class="l">Still-missed questions</div></div>
+      </div>
+
+      <h3>${lvName[k]} score trend (last 20 attempts)</h3>
+      <div id="chart"></div>
+
+      <h3>Most missed ${lvName[k]} questions</h3>
+      ${missed.length ? missed.slice(0, 8).map(([q, n]) => `<div class="review"><div>${esc(q)}</div><small>Missed ${n} time${n > 1 ? "s" : ""}</small></div>`).join("")
+                      : `<div class="empty">Nothing missed in ${lvName[k]}. Great!</div>`}
+
+      <h3>${lvName[k]} history</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Date</th><th>Score</th><th>%</th></tr></thead>
+        <tbody>${e.slice().reverse().slice(0, 50).map(x => `
+          <tr>
+            <td>${new Date(x.date).toLocaleString([], {dateStyle:"medium", timeStyle:"short"})}</td>
+            <td>${x.score}/${x.total}</td>
+            <td><span class="pill ${pillClass(x.pct)}">${x.pct}%</span></td>
+          </tr>`).join("")}</tbody>
+      </table></div>`;
+  }
+  function drawLevelChart(h, k){
+    const e = levelEntries(h, k).slice(-20);
+    if (e.length) drawChart(e);
+  }
+
+  function drawChart(data){
+    const W = 700, H = 220, pl = 36, pr = 12, pt = 12, pb = 28;
+    const iw = W - pl - pr, ih = H - pt - pb;
+    const x = i => pl + (data.length === 1 ? iw / 2 : i * iw / (data.length - 1));
+    const y = v => pt + ih - (v / 100) * ih;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Score trend chart">`;
+    [0, 25, 50, 75, 100].forEach(v => {
+      svg += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)" stroke-width="1"/>`;
+      svg += `<text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    });
+    const pts = data.map((d, i) => `${x(i)},${y(d.pct)}`).join(" ");
+    svg += `<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>`;
+    data.forEach((d, i) => {
+      svg += `<circle cx="${x(i)}" cy="${y(d.pct)}" r="4" fill="var(--accent)"><title>${d.pct}% (${d.score}/${d.total})</title></circle>`;
+      if (data.length <= 12 || i % 2 === 0) svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${i + 1}</text>`;
+    });
+    svg += `</svg>`;
+    $("chart").innerHTML = svg;
+  }
+
+  /* ---------- events ---------- */
+  $("startBtn").onclick = startQuiz;
+  $("nextBtn").onclick = next;
+  $("quitBtn").onclick = () => {
+    ask("Quit this quiz? Progress will not be saved.", () => {
+      quizActive = false; show("start");
+    });
+  };
+  $("restartBtn").onclick = () => show("start");
+  $("wrongBtn").onclick = showReview;
+  $("toDashBtn").onclick = () => { renderDash(); show("dash"); };
+  $("navQuiz").onclick = () => show(quizActive ? "quiz" : "start");
+  $("navDash").onclick = () => { renderDash(); show("dash"); };
+
+  document.addEventListener("keydown", e => {
+    if ($("quiz").classList.contains("hidden")) return;
+    if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (e.key >= "1" && e.key <= "4" && !answered) {
+      const btn = document.querySelectorAll(".opt")[+e.key - 1];
+      if (btn) btn.click();
+    } else if ((e.key === "Enter" || e.key === "ArrowRight") && answered) {
+      next();
+    }
+  });
+</script>
+</body>
+</html>

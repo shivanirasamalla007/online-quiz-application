@@ -1,0 +1,123 @@
+/* =========================================================
+   questions.js  ->  100 AIML questions (MCQ)
+   Format: {q:"question", o:[option1..option4], a:index_of_correct_option}
+   (index.html shuffles the options every time, so position of the
+    correct answer here does not matter)
+   ========================================================= */
+const QUESTIONS = [
+  /* ---------- Machine learning basics ---------- */
+  {q:"Which of the following is a supervised learning algorithm?", o:["Linear Regression","K-Means","Apriori","PCA"], a:0},
+  {q:"K-Means is an example of which type of learning?", o:["Unsupervised learning","Supervised learning","Reinforcement learning","Semi-supervised learning"], a:0},
+  {q:"What does overfitting mean?", o:["Model performs well on training data but poorly on unseen data","Model performs poorly on both training and test data","Model has too few parameters","Model trains too fast"], a:0},
+  {q:"A model that is too simple to capture patterns in the data suffers from:", o:["Underfitting","Overfitting","Data leakage","Normalization"], a:0},
+  {q:"Which of the following is a regression metric?", o:["R-squared","Accuracy","F1-score","Precision"], a:0},
+  {q:"Precision is calculated as:", o:["TP / (TP + FP)","TP / (TP + FN)","TN / (TN + FP)","(TP + TN) / Total"], a:0},
+  {q:"Recall (sensitivity) is calculated as:", o:["TP / (TP + FN)","TP / (TP + FP)","TN / (TN + FN)","FP / (FP + TN)"], a:0},
+  {q:"F1-score is the:", o:["Harmonic mean of precision and recall","Arithmetic mean of precision and recall","Product of precision and recall","Difference between precision and recall"], a:0},
+  {q:"A confusion matrix is used to evaluate:", o:["Classification models","Clustering speed","Dimensionality reduction","Feature scaling"], a:0},
+  {q:"Which technique estimates how well a model will perform on unseen data?", o:["Cross-validation","Backpropagation","Pooling","One-hot encoding"], a:0},
+  {q:"In k-fold cross-validation, the data is:", o:["Split into k parts, each used once as validation","Split into 2 parts only","Duplicated k times","Shuffled but never split"], a:0},
+  {q:"Data leakage happens when:", o:["Information from the test set influences training","Data is lost during storage","Values are missing in the dataset","The network connection fails"], a:0},
+  {q:"High variance in a model usually indicates:", o:["Overfitting","Underfitting","A perfect fit","Noise-free data"], a:0},
+  {q:"Which of the following is a hyperparameter?", o:["Learning rate","Weights","Biases","Gradients"], a:0},
+  {q:"Grid search is used to:", o:["Try all combinations of given hyperparameter values","Split the dataset","Visualize data","Remove outliers"], a:0},
+
+  /* ---------- Classical algorithms ---------- */
+  {q:"Which criterion is commonly used to split nodes in a decision tree?", o:["Gini impurity","Euclidean distance","Softmax","Dropout"], a:0},
+  {q:"In decision trees, entropy measures:", o:["Impurity or uncertainty in the data","Model training speed","Number of layers","Learning rate"], a:0},
+  {q:"A random forest is:", o:["An ensemble of decision trees","A single deep tree","A clustering algorithm","A type of neural network"], a:0},
+  {q:"Bagging mainly helps to reduce:", o:["Variance","Dataset size","Number of features","Training labels"], a:0},
+  {q:"Boosting works by:", o:["Training models sequentially to correct earlier errors","Training models independently in parallel","Reducing the number of features","Clustering the data"], a:0},
+  {q:"XGBoost is based on which technique?", o:["Gradient boosting","K-Means","Naive Bayes","PCA"], a:0},
+  {q:"A Support Vector Machine tries to find:", o:["The hyperplane with the maximum margin","The hyperplane with the minimum margin","Cluster centroids","The shortest decision tree"], a:0},
+  {q:"The kernel trick in SVM:", o:["Implicitly maps data to a higher-dimensional space","Reduces the number of features","Removes noise from labels","Normalizes the output"], a:0},
+  {q:"K-Nearest Neighbors (KNN) is known as a:", o:["Lazy, instance-based learner","Generative model","Unsupervised clustering method","Deep learning model"], a:0},
+  {q:"Naive Bayes assumes that:", o:["Features are independent given the class","Features are perfectly correlated","The decision boundary is always curved","Data is always normally distributed in time"], a:0},
+  {q:"Logistic regression is mainly used for:", o:["Classification","Clustering","Dimensionality reduction","Image generation"], a:0},
+  {q:"Principal Component Analysis (PCA) is used for:", o:["Dimensionality reduction","Text classification","Reinforcement learning","Image generation"], a:0},
+  {q:"PCA selects directions that have:", o:["Maximum variance","Minimum variance","Maximum labels","Random orientation"], a:0},
+  {q:"The curse of dimensionality refers to:", o:["Data becoming sparse as the number of features grows","Having too few features","Having too much training data","Models training too quickly"], a:0},
+  {q:"The elbow method is used to choose:", o:["The number of clusters k","The learning rate","The activation function","The number of epochs"], a:0},
+  {q:"DBSCAN is a:", o:["Density-based clustering algorithm","Supervised classifier","Regression model","Reinforcement learning method"], a:0},
+  {q:"Hierarchical clustering produces a:", o:["Dendrogram","Confusion matrix","ROC curve","Loss curve"], a:0},
+  {q:"The silhouette score evaluates:", o:["Clustering quality","Regression error","Classification recall","Image resolution"], a:0},
+  {q:"Semi-supervised learning uses:", o:["A small labelled set and a large unlabelled set","Only labelled data","Only rewards","Only unlabelled data"], a:0},
+
+  /* ---------- Data preprocessing and statistics ---------- */
+  {q:"Min-max normalization usually scales data to the range:", o:["0 to 1","-infinity to infinity","-1 to 0","0 to 100 only"], a:0},
+  {q:"Standardization (Z-score scaling) transforms data to have:", o:["Mean 0 and standard deviation 1","Range 0 to 1","All values equal to 1","Median equal to 0 only"], a:0},
+  {q:"One-hot encoding is used for:", o:["Categorical variables","Missing values","Outlier removal","Image resizing"], a:0},
+  {q:"Which is a common way to handle missing values?", o:["Imputation","Backpropagation","Pooling","Dropout"], a:0},
+  {q:"SMOTE is used to handle:", o:["Class imbalance","Feature scaling","Clustering","Tokenization"], a:0},
+  {q:"Feature scaling is especially important for:", o:["KNN and gradient-based models","Only decision trees","Only random forests","No algorithm at all"], a:0},
+  {q:"Which method is commonly used to detect outliers?", o:["IQR or Z-score","Softmax","Pooling","Backpropagation"], a:0},
+  {q:"The correlation coefficient ranges from:", o:["-1 to 1","0 to 1","0 to 100","-infinity to infinity"], a:0},
+  {q:"Which measure is more robust to outliers?", o:["Median","Mean","Variance","Range"], a:0},
+  {q:"Bayes' theorem is:", o:["P(A|B) = P(B|A) P(A) / P(B)","P(A|B) = P(A) + P(B)","P(A|B) = P(B) / P(A)","P(A|B) = P(A) P(B)"], a:0},
+  {q:"A normal distribution has the shape of a:", o:["Bell curve","Straight line","U-shape","Exponential decay"], a:0},
+  {q:"The ROC curve plots:", o:["True positive rate vs false positive rate","Precision vs loss","Accuracy vs epochs","Bias vs variance"], a:0},
+  {q:"An AUC value of 0.5 indicates:", o:["Random guessing","A perfect classifier","A classifier that is always wrong","Overfitting"], a:0},
+  {q:"The bias-variance tradeoff describes the balance between:", o:["Underfitting and overfitting","Speed and memory","Training and testing time","Precision and recall only"], a:0},
+  {q:"Which regularization can push some weights exactly to zero?", o:["L1 (Lasso)","L2 (Ridge)","Dropout","Batch normalization"], a:0},
+
+  /* ---------- Neural networks and deep learning ---------- */
+  {q:"The basic building block of a neural network is called a:", o:["Neuron (perceptron)","Kernel tree","Cluster","Hyperplane"], a:0},
+  {q:"A single-layer perceptron cannot solve which problem?", o:["XOR","AND","OR","NOT"], a:0},
+  {q:"Which activation function outputs values between 0 and 1?", o:["Sigmoid","ReLU","Linear","Leaky ReLU"], a:0},
+  {q:"The ReLU activation function is defined as:", o:["max(0, x)","1 / (1 + e^-x)","tanh(x)","min(0, x)"], a:0},
+  {q:"Softmax is commonly used in:", o:["The output layer for multi-class classification","Pooling layers","Data augmentation","Weight initialization only"], a:0},
+  {q:"Gradient descent aims to:", o:["Minimize the loss function","Maximize the loss function","Increase the number of features","Shuffle the data"], a:0},
+  {q:"A learning rate that is too high can cause:", o:["Overshooting the minimum or divergence","Guaranteed global minimum","Fewer parameters","Slower memory usage"], a:0},
+  {q:"Backpropagation is used to:", o:["Compute gradients of the loss with respect to weights","Split the dataset","Select features","Generate random labels"], a:0},
+  {q:"One epoch is:", o:["One full pass through the training dataset","One batch of data","One weight update","One layer of a network"], a:0},
+  {q:"Batch size refers to:", o:["Number of samples processed before a weight update","Number of epochs","Number of layers","The learning rate"], a:0},
+  {q:"Dropout is a technique to:", o:["Reduce overfitting by randomly disabling neurons","Increase the learning rate","Normalize labels","Choose the optimizer"], a:0},
+  {q:"Batch normalization:", o:["Normalizes layer inputs for each mini-batch","Removes outliers from the dataset","Increases the number of epochs","Splits data into batches only"], a:0},
+  {q:"The Adam optimizer combines ideas from:", o:["Momentum and RMSProp","Dropout and pooling","L1 and L2 regularization","Batch norm and ReLU"], a:0},
+  {q:"The vanishing gradient problem is common in:", o:["Deep networks with sigmoid or tanh activations","Linear regression","K-Means","Decision trees"], a:0},
+  {q:"Which loss function is commonly used for binary classification?", o:["Binary cross-entropy","Silhouette score","R-squared","Mean absolute error"], a:0},
+  {q:"Which loss function is commonly used for regression?", o:["Mean squared error","Cross-entropy","Gini impurity","Accuracy"], a:0},
+  {q:"Convolutional Neural Networks (CNNs) are mainly used for:", o:["Image processing tasks","Sorting numbers","Database queries","Compressing text files"], a:0},
+  {q:"The purpose of a pooling layer in a CNN is to:", o:["Reduce spatial dimensions of feature maps","Increase image resolution","Add labels to images","Encrypt the data"], a:0},
+  {q:"Recurrent Neural Networks (RNNs) are best suited for:", o:["Sequential data","Static tabular data only","Clustering","Feature scaling"], a:0},
+  {q:"LSTM networks were designed to address:", o:["The vanishing gradient problem in RNNs","Class imbalance","Missing values","Image resizing"], a:0},
+  {q:"Transfer learning means:", o:["Reusing a pretrained model for a new task","Moving data between servers","Training every model from scratch","Pruning a decision tree"], a:0},
+  {q:"An autoencoder is mainly used to:", o:["Learn a compressed representation of data","Classify text only","Run reinforcement learning","Sort records"], a:0},
+  {q:"A Generative Adversarial Network (GAN) consists of:", o:["A generator and a discriminator","An agent and an environment","A kernel and a pooling layer","A tokenizer and a decoder"], a:0},
+  {q:"Data augmentation in image tasks means:", o:["Creating modified copies of images to increase data variety","Deleting blurry images","Converting images to text","Reducing image size only"], a:0},
+
+  /* ---------- NLP and transformers ---------- */
+  {q:"Tokenization in NLP means:", o:["Splitting text into smaller units such as words or subwords","Encrypting text","Translating text","Scaling numerical features"], a:0},
+  {q:"Word2Vec is used to learn:", o:["Word embeddings","Image filters","Decision rules","Learning rates"], a:0},
+  {q:"TF-IDF weights a word based on:", o:["Its frequency in a document and its rarity across documents","The number of pixels","The length of the sentence only","Its position in the dictionary"], a:0},
+  {q:"Stop words are:", o:["Common words such as 'the' and 'is' often removed in NLP","Words that end a sentence","Very rare words","Misspelled words"], a:0},
+  {q:"Stemming in NLP means:", o:["Reducing a word to its root form","Translating words","Removing punctuation only","Creating embeddings"], a:0},
+  {q:"Named Entity Recognition (NER) is used to:", o:["Identify entities such as names, places and organizations","Detect network errors","Normalize numbers","Remove noise from images"], a:0},
+  {q:"The Transformer architecture was introduced in the paper:", o:["Attention Is All You Need","ImageNet Classification with Deep CNNs","Playing Atari with Deep Reinforcement Learning","Generative Adversarial Nets"], a:0},
+  {q:"Self-attention in a Transformer:", o:["Relates different positions of a sequence to each other","Applies convolution filters to images","Clusters the data","Normalizes the labels"], a:0},
+  {q:"BERT stands for:", o:["Bidirectional Encoder Representations from Transformers","Binary Encoded Recurrent Network Technique","Backpropagated Embedding Retrieval Tool","Balanced Entropy Regularized Transformer"], a:0},
+  {q:"GPT models are mainly:", o:["Decoder-based autoregressive language models","Image classifiers","Clustering algorithms","Rule-based systems"], a:0},
+  {q:"RAG in the context of LLMs stands for:", o:["Retrieval-Augmented Generation","Random Access Graph","Recurrent Attention Gate","Regularized Activation Gradient"], a:0},
+  {q:"A hallucination in a large language model means:", o:["Generating fluent but incorrect or made-up information","The model running slowly","The GPU overheating","A tokenizer error"], a:0},
+
+  /* ---------- Reinforcement learning ---------- */
+  {q:"In reinforcement learning, an agent learns by:", o:["Receiving rewards or penalties from the environment","Using only labelled data","Clustering data","Reducing dimensions"], a:0},
+  {q:"Q-learning is a:", o:["Model-free reinforcement learning algorithm","Supervised learning algorithm","Clustering algorithm","Generative model"], a:0},
+  {q:"The exploration vs exploitation tradeoff is commonly handled by:", o:["Epsilon-greedy strategy","Dropout","Pooling","Batch normalization"], a:0},
+
+  /* ---------- Python and tools ---------- */
+  {q:"Which Python library is mainly used for data manipulation with DataFrames?", o:["Pandas","Flask","Pygame","Tkinter"], a:0},
+  {q:"NumPy is mainly used for:", o:["Numerical computing with arrays","Web development","Image editing","Database management"], a:0},
+  {q:"scikit-learn is a library for:", o:["Classical machine learning algorithms","Game development","Running web servers","File compression"], a:0},
+  {q:"Which library is primarily used for plotting graphs in Python?", o:["Matplotlib","TensorFlow","Requests","Django"], a:0},
+  {q:"Which company originally developed PyTorch?", o:["Meta (Facebook) AI Research","Google","Microsoft","Apple"], a:0},
+  {q:"Keras is:", o:["A high-level neural network API","A database","An operating system","A web browser"], a:0},
+  {q:"In pandas, which command shows the first rows of a DataFrame?", o:["df.head()","df.top()","df.first_rows()","df.start()"], a:0},
+
+  /* ---------- AI history and ethics ---------- */
+  {q:"The Turing Test was proposed by:", o:["Alan Turing","John McCarthy","Geoffrey Hinton","Andrew Ng"], a:0},
+  {q:"The term 'Artificial Intelligence' was coined by:", o:["John McCarthy","Alan Turing","Yann LeCun","Ian Goodfellow"], a:0},
+  {q:"A major ethical concern in AI is:", o:["Bias in training data leading to unfair outcomes","Faster GPUs","Larger monitors","Cheaper storage"], a:0},
+  {q:"Explainable AI (XAI) aims to:", o:["Make model decisions understandable to humans","Make models train faster","Reduce the dataset size","Remove the need for data"], a:0},
+  {q:"Which algorithm is NOT used for classification?", o:["Linear Regression","Logistic Regression","Decision Tree","Naive Bayes"], a:0},
+];
